@@ -9,6 +9,7 @@ class SearchOutputSerializer(serializers.Serializer):
     is_registered = serializers.SerializerMethodField()
     spammed_by_count = serializers.SerializerMethodField()
     phone_number = serializers.CharField()
+    spam_likelihood = serializers.FloatField(read_only=True)
 
     def get_name(self, obj):
         if isinstance(obj, User) or isinstance(obj, Contact):

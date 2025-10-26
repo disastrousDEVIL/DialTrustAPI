@@ -1,15 +1,21 @@
 from app.models import TimeStampModelMixin
 from django.db import models
 import uuid
-
+from app.utils.phone_utils import normalize_phone_number
 class ScamRecord(TimeStampModelMixin):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    phone_number = models.CharField(max_length=10)
+    phone_number = models.CharField(max_length=15)# To handle international numbers
     reported_by = models.ForeignKey('User', on_delete=models.SET_NULL, related_name='scam_records', null=True)
-    description = models.CharField()
+    description = models.CharField(max_length = 255)
     created_by = models.ForeignKey('User', on_delete=models.SET_NULL, related_name='created_scam_records', null=True)
     updated_by = models.ForeignKey('User', on_delete=models.SET_NULL, related_name='updated_scam_records', null=True)
 
+
+    def save(self, *args, **kwargs):
+        """Normalize phone number before saving."""
+        if self.phone_number:
+            self.phone_number = normalize_phone_number(self.phone_number)
+        super().save(*args, **kwargs)
     class Meta:
         constraints = [
             models.UniqueConstraint(

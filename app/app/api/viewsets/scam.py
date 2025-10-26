@@ -5,7 +5,8 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework_simplejwt.authentication import JWTAuthentication
 from app.serializers import input, output
 from app.models.scam import ScamRecord
-from django.db import transaction
+from django.db import transaction, IntegrityError
+
 
 class CreateScamRecord(APIView):
     permission_classes = (IsAuthenticated,)
@@ -18,18 +19,36 @@ class CreateScamRecord(APIView):
         input_serializer = self.input_serializer_class(data=request.data)
         input_serializer.is_valid(raise_exception=True)
         user = request.user
-        with transaction.atomic():
-            try:
+        validated_data = input_serializer.validated_data
+        phone_number = validated_data.get("phone_number")
+        try:
+            with transaction.atomic():
                 scam = ScamRecord.objects.create(
                     reported_by=user,
                     created_by=user,
                     updated_by=user,
-                    **input_serializer.validated_data
+                    **validated_data
                 )
-                output_serializer = self.output_serializer_class(scam)
-            except Exception as e:
-                return Response({'error': str(e)},
-                    status=status.HTTP_400_BAD_REQUEST
-                )
-            
-            return Response(output_serializer.data, status=status.HTTP_201_CREATED)
+
+        except IntegrityError:
+            # Duplicate spam report for same user and number
+            existing_record = ScamRecord.objects.filter(
+                phone_number=phone_number,
+                reported_by=user
+            ).first()
+
+            output_data = self.output_serializer_class(existing_record).data
+            return Response(
+                {
+                    "error": "You have already reported this number as spam.",
+                    "details": {
+                        "phone_number": output_data["phone_number"],
+                        "spammed_by_count": output_data["spammed_by_count"]
+                    }
+                },
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        # Success path
+        output_serializer = self.output_serializer_class(scam)
+        return Response(output_serializer.data, status=status.HTTP_201_CREATED)
