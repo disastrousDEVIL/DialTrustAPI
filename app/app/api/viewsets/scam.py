@@ -5,6 +5,8 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework_simplejwt.authentication import JWTAuthentication
 from app.serializers import input, output
 from app.models.scam import ScamRecord
+from app.models.interaction import UserInteraction
+from app.models.user import User
 from django.db import transaction, IntegrityError
 
 
@@ -29,7 +31,14 @@ class CreateScamRecord(APIView):
                     updated_by=user,
                     **validated_data
                 )
-
+                receiver = User.objects.filter(phone_number=phone_number).first()
+                if receiver:
+                    UserInteraction.objects.create(
+                        initiator=user,
+                        receiver=receiver,
+                        interaction_type=UserInteraction.TYPE_SPAM_REPORT,
+                        metadata={"description": validated_data.get("description", "")},
+                    )
         except IntegrityError:
             # Duplicate spam report for same user and number
             existing_record = ScamRecord.objects.filter(
