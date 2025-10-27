@@ -137,7 +137,9 @@ Built using **Bootstrap 5** and **Chart.js**, the dashboard provides live insigh
 * 🕒 **Recent Interactions:** Latest 10 logged activities
 
 All data updates dynamically when new interactions are logged via the API.
-
+---
+### 📸 Dashboard Preview
+![User Interaction Dashboard](dashboard.png)
 ---
 
 ## 🧠 Key Design Highlights
