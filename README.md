@@ -122,9 +122,7 @@ Authorization: Bearer <access_token>
 * metadata *(e.g., call duration)*
 * created_at, updated_at
 
-All models are **indexed** for high-performance analytics and aggregations.
-
----
+All models are indexed for high-performance analytics and aggregations.
 
 ## 📊 Dashboard Overview
 
