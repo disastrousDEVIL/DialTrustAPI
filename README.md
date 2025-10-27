@@ -1,160 +1,164 @@
+# 📞 DialTrust API
 
-# 📞 Global Phone Directory Backend (DRF Assignment)
-
-This Django REST Framework project implements a **secure, scalable global phone directory system**.  
-It allows users to register, manage contacts, report spam, search across the global directory, and view insights through a clean, data-driven **User Interaction Dashboard**.
+## Empowering trust in every call  
+A secure and scalable backend built with **Django REST Framework**, designed to power a global phone directory.  
+DialTrust lets users register, manage contacts, report spam numbers, search globally, and view real-time analytics through a visual dashboard.
 
 ---
 
-## 🚀 Setup Instructions
+## 🚀 Quick Start
 
-### 1. Clone and Install
+### 1️⃣ Clone & Install
 ```bash
-git clone <your-fork-url>
-cd hiring-challenge
+git clone https://github.com/disastrousDEVIL/DialTrustAPI.git
+cd DialTrustAPI
 pip install -r app/requirements.txt
-```
-### 2. Run Migrations
+````
+
+### 2️⃣ Run Database Migrations
+
 ```bash
 python app/manage.py migrate
 ```
-### 3. Start the Server
+
+### 3️⃣ Start the Development Server
+
 ```bash
 python app/manage.py runserver
 ```
-### 4. (Optional) Populate Sample Data
+
+### 4️⃣ (Optional) Seed Sample Data
+
 ```bash
 python app/seed_interaction.py
 ```
-## Now visit:
 
-API Root: http://127.0.0.1:8000/api/
+---
 
-Dashboard: http://127.0.0.1:8000/dashboard/
+## 🌐 Access Points
 
-Admin Panel: http://127.0.0.1:8000/admin/
+* **API Root:** [http://127.0.0.1:8000/api/](http://127.0.0.1:8000/api/)
+* **Dashboard:** [http://127.0.0.1:8000/dashboard/](http://127.0.0.1:8000/dashboard/)
+* **Admin Panel:** [http://127.0.0.1:8000/admin/](http://127.0.0.1:8000/admin/)
+
+---
 
 ## 🔐 Authentication
-All APIs require JWT authentication.
 
-Register
+All APIs are secured with **JWT (JSON Web Token)** authentication.
+
+### ➕ Register
+
 ```bash
 POST /api/user/signup
-Body:
-
-json
 {
   "first_name": "Krish",
   "phone_number": "9000000001",
   "password": "test123"
-} 
+}
 ```
-Login
-```bash 
-pgsql
+
+### 🔑 Login
+
+```bash
 POST /api/user/login
-Include the token in your requests:
+```
+
+Include your token in subsequent requests:
+
+```
 Authorization: Bearer <access_token>
 ```
 
+---
+
 ## 📚 API Endpoints
-/api/user/signup	
-POST	Register a new user
 
-/api/user/login	
-POST	Log in (or auto-register if phone not found)
+| Endpoint                      | Method | Description                      |
+| ----------------------------- | ------ | -------------------------------- |
+| `/api/user/signup`            | POST   | Register a new user              |
+| `/api/user/login`             | POST   | Log in or auto-register          |
+| `/api/user/register_or_login` | POST   | Combined register/login endpoint |
+| `/api/contact`                | POST   | Add a new contact                |
+| `/api/spam`                   | POST   | Report a phone number as spam    |
+| `/api/search?q=<query>`       | GET    | Search global directory          |
+| `/api/search/detail/<uuid>`   | GET    | Fetch detailed record info       |
+| `/api/interaction`            | POST   | Log a user interaction           |
+| `/api/interaction/recent`     | GET    | Get recent interactions          |
+| `/api/interaction/top`        | GET    | Fetch top contacts               |
+| `/api/interaction/spam-stats` | GET    | Spam statistics                  |
+| `/dashboard/`                 | GET    | Visual analytics dashboard       |
 
-/api/user/register_or_login	
-POST	Combined register/login endpoint
-
-/api/contact	
-POST	Add new contact for logged-in user
-
-/api/spam	
-POST	Report a phone number as spam
-
-/api/search?q=<query>
-GET	Search directory by name or phone
-
-/api/search/detail/<uuid>	
-GET	Fetch detailed record info
-
-/api/interaction	
-POST	Log a user interaction (call, message, spam_report)
-
-/api/interaction/recent	
-GET	Recent interactions for a user
-
-/api/interaction/top	
-GET	Top contacts (most frequent)
-
-/api/interaction/spam-stats	
-GET	Spam report statistics
-
-/dashboard/	
-GET	Visual dashboard with analytics
+---
 
 ## 🧩 Data Models
+
 ### 🧍 User
-id (UUID)
-first_name, last_name
-phone_number (unique)
-email (optional)
-password (hashed via Django)
+
+* **id** (UUID)
+* first_name, last_name
+* phone_number *(unique)*
+* email *(optional)*
+* password *(hashed)*
 
 ### 📇 Contact
-first_name, last_name
-phone_number
-created_by, updated_by
+
+* first_name, last_name
+* phone_number
+* created_by, updated_by
 
 ### 🚨 ScamRecord
-phone_number
-description
-reported_by
-Prevents duplicate spam reports per user per number
+
+* phone_number
+* description
+* reported_by
+* Prevents duplicate reports per user
 
 ### 🔄 UserInteraction
-initiator: user who started the interaction
-receiver: user who received the interaction
-interaction_type: call | message | spam_report
-metadata: extra info (e.g., call duration)
-created_at, updated_at
 
-All interaction tables are indexed for efficient aggregations and analytics.
+* initiator *(user who started the interaction)*
+* receiver *(user who received it)*
+* interaction_type *(call | message | spam_report)*
+* metadata *(e.g., call duration)*
+* created_at, updated_at
+
+All models are **indexed** for high-performance analytics and aggregations.
+
+---
 
 ## 📊 Dashboard Overview
-URL: /dashboard/
-Displays live interaction insights using Bootstrap + Chart.js:
 
-Top Contacts (Bar Chart): most frequent communication partners
+URL: `/dashboard/`
 
-Spam Reports (Pie Chart): spam distribution per user
+Built using **Bootstrap 5** and **Chart.js**, the dashboard provides live insights:
 
-Recent Interactions (Table): latest 10 activities
+* 📈 **Top Contacts:** Most frequent communication partners
+* ⚠️ **Spam Reports:** Spam distribution per user
+* 🕒 **Recent Interactions:** Latest 10 logged activities
 
-All data updates automatically when new interactions are logged via the API.
+All data updates dynamically when new interactions are logged via the API.
 
-### 🧠 Design Highlights
-JWT Authentication – Secure access control for all endpoints
+---
 
-Phone Normalization – Consistent phone formatting with/without country codes
+## 🧠 Key Design Highlights
 
-Fuzzy Search – Matches by name and exact phone
+✅ **JWT Authentication** — Secure access control
+✅ **Phone Normalization** — Consistent format with/without country codes
+✅ **Fuzzy Search** — Matches by partial name or full number
+✅ **Pagination & Ranking** — Optimized for scalability
+✅ **Atomic Transactions** — Prevents partial DB writes
+✅ **Indexed Models** — Fast lookups for large datasets
+✅ **Chart.js Visualization** — Interactive analytics
 
-Pagination & Ranking – Efficient global search results
-
-Indexed Models – Optimized for large datasets
-
-Atomic Transactions – Prevents partial writes on failures
-
-Chart.js Visualization – Clean and dynamic frontend dashboard
+---
 
 ## 🧪 Example Requests
+
 ### ➕ Create Contact
+
 ```bash
 POST /api/contact
 Authorization: Bearer <token>
-json
 {
   "first_name": "Lisa",
   "last_name": "Mathews",
@@ -163,35 +167,43 @@ json
 ```
 
 ### ⚠️ Report Spam
+
 ```bash
 POST /api/spam
 Authorization: Bearer <token>
-json
 {
   "phone_number": "9876543210",
   "description": "Scam call from unknown number"
 }
 ```
+
 ### 🔍 Search Directory
+
 ```bash
-sql
 GET /api/search?q=lisa
 Authorization: Bearer <token>
 ```
-### 🧰 Technologies Used
-Python 3.11
-Django 5.0
-Django REST Framework
-SimpleJWT (Token Auth)
-PostgreSQL
-Bootstrap 5
-Chart.js
 
-### 🧑‍💻 Developer
-Krish Batra
-Eternel Web Dev Studio | VybeCode
-🔗 vybecode.in
+---
 
-### 📝 License
-This repository is for educational and assessment purposes only.
-All code written adheres to DRF best practices for modularity, readability, and scalability.
+## 🧰 Tech Stack
+
+* **Language:** Python 3.11
+* **Framework:** Django 5.0 + Django REST Framework
+* **Auth:** SimpleJWT
+* **Database:** PostgreSQL
+* **Frontend (Dashboard):** Bootstrap 5, Chart.js
+
+---
+
+## 🧑‍💻 Developer
+
+**Krish Batra**
+🌐 [vybecode.in](https://vybecode.in)
+📧 [krishbatra3@gmail.com](krishbatra3@gmail.com)
+---
+
+## 📝 License
+
+This repository is for **educational and assessment purposes** only.
+All code follows DRF best practices for **modularity, readability, and scalability**.
