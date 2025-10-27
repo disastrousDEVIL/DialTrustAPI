@@ -1,0 +1,130 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>User Interaction Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    /* Fix chart sizes */
+    #topContactsChart,
+    #spamStatsChart {
+      display: block;
+      margin: 0 auto;
+      max-width: 400px;
+      max-height: 300px;
+    }
+  </style>
+</head>
+
+<body class="p-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold">📊 User Interaction Dashboard</h2>
+    <div>
+      <a href="/admin/" class="btn btn-sm btn-secondary">Go to Admin</a>
+      <a href="/dashboard/" class="btn btn-sm btn-primary">🔄 Refresh</a>
+    </div>
+  </div>
+
+  <!-- Row 1: Charts -->
+  <div class="row mb-5">
+    <div class="col-md-6 text-center">
+      <h4>Top Contacts</h4>
+      <canvas id="topContactsChart" width="400" height="300"></canvas>
+      {% if not top_contacts %}
+        <p class="text-muted mt-2">No interactions yet.</p>
+      {% endif %}
+    </div>
+
+    <div class="col-md-6 text-center">
+      <h4>Spam Reports</h4>
+      <canvas id="spamStatsChart" width="350" height="350"></canvas>
+      {% if not spam_stats %}
+        <p class="text-muted mt-2">No spam reports available.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Row 2: Recent interactions -->
+  <div>
+    <h4>Recent Interactions</h4>
+    <table class="table table-striped">
+      <thead>
+        <tr>
+          <th>Receiver</th>
+          <th>Type</th>
+          <th>Metadata</th>
+          <th>Created At</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for i in recent_interactions %}
+        <tr>
+          <td>{{ i.receiver.first_name }}</td>
+          <td>{{ i.interaction_type }}</td>
+          <td>{{ i.metadata }}</td>
+          <td>{{ i.created_at }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4" class="text-muted">No recent interactions found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Inject data safely -->
+  <script>
+    const topContacts = {{ top_contacts|safe }};
+    const spamStats = {{ spam_stats|safe }};
+
+    // --- Top Contacts (bar chart, fixed size) ---
+    if (topContacts.length) {
+      new Chart(document.getElementById('topContactsChart'), {
+        type: 'bar',
+        data: {
+          labels: topContacts.map(c => c.receiver__first_name || 'Unknown'),
+          datasets: [{
+            label: 'Interactions',
+            data: topContacts.map(c => c.total),
+            backgroundColor: '#2196f3'
+          }]
+        },
+        options: {
+          responsive: false,           // disable auto-scaling
+          maintainAspectRatio: false,  // use fixed width/height
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: { stepSize: 1 }
+            }
+          },
+          plugins: {
+            legend: { display: false }
+          }
+        }
+      });
+    }
+
+    // --- Spam Reports (pie chart, fixed size) ---
+    if (spamStats.length) {
+      new Chart(document.getElementById('spamStatsChart'), {
+        type: 'pie',
+        data: {
+          labels: spamStats.map(c => c.receiver__first_name || 'Unknown'),
+          datasets: [{
+            data: spamStats.map(c => c.total),
+            backgroundColor: ['#f44336','#ff9800','#ffc107','#4caf50','#2196f3','#9c27b0']
+          }]
+        },
+        options: {
+          responsive: false,           // disable scaling
+          maintainAspectRatio: false,  // respect 350×350 size
+        }
+      });
+    }
+  </script>
+</body>
+</html>
